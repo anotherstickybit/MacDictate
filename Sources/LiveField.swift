@@ -52,7 +52,7 @@ final class LiveField {
       var role: CFTypeRef?
       AXUIElementCopyAttributeValue(field, kAXSubroleAttribute as CFString, &role)
       if role as? String == kAXSecureTextFieldSubrole {
-        issue = "Ввод в поле пароля запрещён."
+        issue = String(localized: "Dictation is unavailable in password fields.")
         return
       }
       var writable: DarwinBoolean = false
@@ -78,13 +78,13 @@ final class LiveField {
       {
         return
       }
-      self.issue = "Ввод остановлен из-за щелчка мышью или нажатия клавиши."
+      self.issue = String(localized: "Typing or clicking stopped text entry.")
     }
   }
 
   private func paste(_ confirmed: String) -> Bool {
     guard confirmed.hasPrefix(written) else {
-      return fail("Изменилась уже вставленная часть фразы.")
+      return fail(String(localized: "The previously pasted text changed."))
     }
     let addition = String(confirmed.dropFirst(written.count))
     if addition.isEmpty { return true }
@@ -92,10 +92,10 @@ final class LiveField {
       let down = CGEvent(
         keyboardEventSource: nil, virtualKey: CGKeyCode(kVK_ANSI_V), keyDown: true),
       let up = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(kVK_ANSI_V), keyDown: false)
-    else { return fail("macOS не удалось отправить ⌘V.") }
+    else { return fail(String(localized: "macOS could not send ⌘V.")) }
     NSPasteboard.general.clearContents()
     guard NSPasteboard.general.setString(addition, forType: .string) else {
-      return fail("Буфер обмена недоступен.")
+      return fail(String(localized: "The clipboard is unavailable."))
     }
     for event in [down, up] {
       event.flags = .maskCommand
@@ -108,24 +108,28 @@ final class LiveField {
   func update(_ text: String, confirmed: String) -> Bool {
     guard issue == nil else { return false }
     if text == written { return true }
-    guard AXIsProcessTrusted() else { return fail("Нет разрешения «Универсальный доступ».") }
+    guard AXIsProcessTrusted() else {
+      return fail(String(localized: "Accessibility access is required."))
+    }
     guard NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else {
-      return fail("Активное приложение сменилось.")
+      return fail(String(localized: "The active app changed."))
     }
     let focus = Self.focused(pid)
     if let element {
-      guard let focus, CFEqual(focus, element) else { return fail("Активное поле изменилось.") }
+      guard let focus, CFEqual(focus, element) else {
+        return fail(String(localized: "The active text field changed."))
+      }
     } else if let focus {
       var role: CFTypeRef?
       AXUIElementCopyAttributeValue(focus, kAXSubroleAttribute as CFString, &role)
       if role as? String == kAXSecureTextFieldSubrole {
-        return fail("Ввод в поле пароля запрещён.")
+        return fail(String(localized: "Dictation is unavailable in password fields."))
       }
     }
     guard !pasteOnly, let element else { return paste(confirmed) }
     guard let actual = Self.selection(element), actual.location == expected.location,
       actual.length == expected.length
-    else { return fail("Редактор изменил выделение или позицию курсора.") }
+    else { return fail(String(localized: "The editor moved the cursor or changed the selection.")) }
     let prefix = written.commonPrefix(with: text, options: .literal)
     let suffix = String(text.dropFirst(prefix.count))
     var range = CFRange(
@@ -139,7 +143,7 @@ final class LiveField {
         AXUIElementSetAttributeValue(element, kAXSelectedTextRangeAttribute as CFString, axRange)
           == .success
       else {
-        return fail("Редактор не разрешил уточнить предыдущие слова.")
+        return fail(String(localized: "The editor could not update the previous words."))
       }
     }
     let status = AXUIElementSetAttributeValue(
@@ -149,7 +153,10 @@ final class LiveField {
       return paste(confirmed)
     }
     guard status == .success else {
-      return fail("Редактор отклонил изменение текста (AX \(status.rawValue)).")
+      return fail(
+        String(
+          format: String(localized: "The editor rejected the text change (AX %d)."), status.rawValue
+        ))
     }
     written = text
     expected = CFRange(location: start + text.utf16.count, length: 0)

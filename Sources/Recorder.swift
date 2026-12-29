@@ -17,7 +17,7 @@ final class Recorder {
       let output = AVAudioFormat(standardFormatWithSampleRate: 16000, channels: 1),
       let converter = AVAudioConverter(from: input, to: output)
     else {
-      throw Failure(message: "Микрофон недоступен")
+      throw Failure(message: String(localized: "Microphone unavailable"))
     }
     node.installTap(onBus: 0, bufferSize: 2048, format: input) { [weak self] buffer, _ in
       guard let self else { return }
@@ -66,7 +66,7 @@ final class Recorder {
     engine.stop()
     engine.inputNode.removeTap(onBus: 0)
     return try lock.withLock {
-      if failed { throw Failure(message: "Ошибка преобразования звука") }
+      if failed { throw Failure(message: String(localized: "Audio conversion failed")) }
       return samples
     }
   }

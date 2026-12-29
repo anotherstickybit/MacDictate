@@ -15,7 +15,8 @@ final class Dictation: NSObject, NSApplicationDelegate, NSMenuDelegate {
   private var decoder: StreamDecoder?
   private var streamError: Error?
   private let shortcuts = ShortcutManager()
-  private var language = UserDefaults.standard.string(forKey: "language")
+  private var language =
+    UserDefaults.standard.string(forKey: "language")
     .flatMap { languages[$0] == nil ? nil : $0 } ?? "ru"
   private var last = ""
 
@@ -35,11 +36,15 @@ final class Dictation: NSObject, NSApplicationDelegate, NSMenuDelegate {
     if !UserDefaults.standard.bool(forKey: "welcomed") {
       UserDefaults.standard.set(true, forKey: "welcomed")
       let alert = NSAlert()
-      alert.messageText = "Диктовка из строки меню"
+      alert.messageText = String(localized: "Dictate from the menu bar")
       alert.informativeText =
-        "Поставьте курсор в поле ввода. Нажмите \(shortcuts.current.label), продиктуйте текст и снова нажмите \(shortcuts.current.label).\n\nДля автоматической вставки разрешите MacDictate управление компьютером в разделе «Универсальный доступ». Текст появится во время речи. Не перемещайте курсор до остановки. Запись обрабатывается на Mac."
-      alert.addButton(withTitle: "Настроить доступ")
-      alert.addButton(withTitle: "Позже")
+        String(
+          format: String(
+            localized:
+              "Click in a text field, press %1$@, speak, then press %1$@ again.\n\nEnable MacDictate in Accessibility settings to type as you speak. Keep the cursor in place until dictation stops. Audio is processed on your Mac."
+          ), shortcuts.current.label)
+      alert.addButton(withTitle: String(localized: "Set Up Access"))
+      alert.addButton(withTitle: String(localized: "Later"))
       NSApp.activate(ignoringOtherApps: true)
       if alert.runModal() == .alertFirstButtonReturn { access() }
     }
@@ -58,11 +63,17 @@ final class Dictation: NSObject, NSApplicationDelegate, NSMenuDelegate {
       row.target = self
       return row
     }
-    let title = busy ? "Подождите…" : recorder == nil ? "Начать диктовку" : "Остановить и вставить"
+    let title =
+      busy
+      ? String(localized: "Please Wait…")
+      : recorder == nil
+        ? String(localized: "Start Dictation") : String(localized: "Stop and Insert")
     _ = add(
       title + (shortcuts.active ? "     " + shortcuts.current.label : ""),
       busy ? nil : #selector(toggle))
-    let row = add("Язык · " + (languages[language] ?? "Русский"), nil)
+    let row = add(
+      String(format: String(localized: "Dictation Language · %@"), languages[language] ?? language),
+      nil)
     let list = NSMenu()
     for code in ["ru", "en", "uk"] {
       let option = list.addItem(
@@ -74,22 +85,28 @@ final class Dictation: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
     row.submenu = list
     let compatibility = add(
-      "Вставлять фразами через ⌘V", recorder == nil && !busy ? #selector(toggleCompatibility) : nil)
+      String(localized: "Paste Phrases with ⌘V"),
+      recorder == nil && !busy ? #selector(toggleCompatibility) : nil)
     compatibility.state = UserDefaults.standard.bool(forKey: "pasteMode") ? .on : .off
-    if !last.isEmpty { _ = add("Скопировать последний текст", #selector(copyLast)) }
-    if !AXIsProcessTrusted() { _ = add("Разрешить автовставку…", #selector(access)) }
+    if !last.isEmpty { _ = add(String(localized: "Copy Last Transcript"), #selector(copyLast)) }
+    if !AXIsProcessTrusted() {
+      _ = add(String(localized: "Enable Automatic Insertion…"), #selector(access))
+    }
     menu.addItem(.separator())
     let idle = recorder == nil && !busy
     _ = add(
-      shortcuts.active ? "Изменить сочетание клавиш…" : "Сочетание недоступно · Изменить…",
+      shortcuts.active
+        ? String(localized: "Change Keyboard Shortcut…")
+        : String(localized: "Shortcut Unavailable · Change…"),
       idle ? #selector(changeShortcut) : nil)
     let login = SMAppService.mainApp.status
     let startup = add(
-      login == .requiresApproval ? "Разрешить запуск при входе…" : "Запускать при входе",
+      login == .requiresApproval
+        ? String(localized: "Allow Launch at Login…") : String(localized: "Launch at Login"),
       idle ? #selector(toggleLogin) : nil)
     startup.state = login == .enabled ? .on : login == .requiresApproval ? .mixed : .off
     menu.addItem(.separator())
-    _ = add("Завершить MacDictate", #selector(quit))
+    _ = add(String(localized: "Quit MacDictate"), #selector(quit))
   }
 
   @objc func changeShortcut() {
@@ -110,7 +127,9 @@ final class Dictation: NSObject, NSApplicationDelegate, NSMenuDelegate {
       }
     } catch {
       message(
-        "Не удалось изменить автозапуск. Убедитесь, что MacDictate находится в «Программах».\n"
+        String(
+          localized:
+            "Could not change the login setting. Make sure MacDictate is in Applications.\n")
           + error.localizedDescription)
     }
   }
@@ -160,11 +179,14 @@ final class Dictation: NSObject, NSApplicationDelegate, NSMenuDelegate {
     guard AXIsProcessTrusted() else {
       busy = false
       let alert = NSAlert()
-      alert.messageText = "MacDictate не получил доступ к вводу текста"
+      alert.messageText = String(localized: "MacDictate needs permission to enter text")
       alert.informativeText =
-        "В разделе «Универсальный доступ» включите MacDictate. Если он уже включён, удалите старую запись кнопкой − и добавьте установленное приложение из «Программ» кнопкой +. Перезапустите MacDictate."
-      alert.addButton(withTitle: "Открыть настройки")
-      alert.addButton(withTitle: "Отмена")
+        String(
+          localized:
+            "Enable MacDictate in Accessibility settings. If it is already enabled, remove the old entry with − and add MacDictate from Applications with +. Then restart MacDictate."
+        )
+      alert.addButton(withTitle: String(localized: "Open Settings"))
+      alert.addButton(withTitle: String(localized: "Cancel"))
       NSApp.activate(ignoringOtherApps: true)
       if alert.runModal() == .alertFirstButtonReturn { access() }
       return
@@ -172,7 +194,10 @@ final class Dictation: NSObject, NSApplicationDelegate, NSMenuDelegate {
     guard let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier, pid != getpid()
     else {
       busy = false
-      message("Выберите поле ввода и нажмите \(shortcuts.current.label).")
+      message(
+        String(
+          format: String(localized: "Click in a text field and press %@."), shortcuts.current.label)
+      )
       return
     }
     updateIcon()
@@ -183,7 +208,10 @@ final class Dictation: NSObject, NSApplicationDelegate, NSMenuDelegate {
             .failure(
               Failure(
                 message:
-                  "Разрешите MacDictate доступ к микрофону в настройках конфиденциальности macOS."))
+                  String(
+                    localized:
+                      "Allow MacDictate to use the microphone in System Settings → Privacy & Security → Microphone."
+                  )))
           )
           return
         }
@@ -238,14 +266,18 @@ final class Dictation: NSObject, NSApplicationDelegate, NSMenuDelegate {
       let text = try result.get()
       let delivered = field?.update(text, confirmed: text) == true
       guard !text.isEmpty else {
-        message("Речь не распознана")
+        message(String(localized: "No speech detected"))
         return
       }
       last = text
       if !delivered {
         copyLast()
         message(
-          "\(field?.issue ?? "Не удалось подключиться к полю ввода.") Полный текст скопирован. Перед вставкой выделите уже введённую часть диктовки."
+          (field?.issue ?? String(localized: "Could not connect to the text field.")) + " "
+            + String(
+              localized:
+                "The full transcript has been copied. Select any text already inserted before pasting."
+            )
         )
       }
     } catch { message(error.localizedDescription) }

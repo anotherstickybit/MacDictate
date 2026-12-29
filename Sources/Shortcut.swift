@@ -12,7 +12,8 @@ struct Shortcut: Codable, Equatable {
     23: "5",
     25: "9", 26: "7", 28: "8", 29: "0", 31: "O", 32: "U", 34: "I", 35: "P", 37: "L", 38: "J",
     40: "K",
-    45: "N", 46: "M", 49: "Пробел", 122: "F1", 120: "F2", 99: "F3", 118: "F4", 96: "F5", 97: "F6",
+    45: "N", 46: "M", 49: String(localized: "Space"), 122: "F1", 120: "F2", 99: "F3", 118: "F4",
+    96: "F5", 97: "F6",
     98: "F7", 100: "F8", 101: "F9", 109: "F10", 103: "F11", 111: "F12",
   ]
   private static let flags: [(NSEvent.ModifierFlags, Int, String)] = [
@@ -64,17 +65,19 @@ final class ShortcutManager {
 
   func choose() {
     let alert = NSAlert()
-    alert.messageText = "Сочетание для диктовки"
+    alert.messageText = String(localized: "Dictation Shortcut")
     alert.informativeText =
-      "Нажмите букву, цифру, пробел или F1–F12 вместе с ⌃, ⌥ или ⌘. Можно добавить ⇧."
+      String(
+        localized:
+          "Press a letter, number, Space, or F1–F12 together with ⌃, ⌥, or ⌘. You can also add ⇧.")
     let label = NSTextField(labelWithString: current.label)
     label.frame = NSRect(x: 0, y: 0, width: 300, height: 32)
     label.alignment = .center
     label.font = .systemFont(ofSize: 21, weight: .medium)
     alert.accessoryView = label
-    alert.addButton(withTitle: "Сохранить")
-    alert.addButton(withTitle: "Отмена")
-    alert.addButton(withTitle: "Вернуть ⌥D")
+    alert.addButton(withTitle: String(localized: "Save"))
+    alert.addButton(withTitle: String(localized: "Cancel"))
+    alert.addButton(withTitle: String(localized: "Restore ⌥D"))
     var candidate = current
     NSApp.activate(ignoringOtherApps: true)
     let monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
@@ -98,8 +101,9 @@ final class ShortcutManager {
         return
       }
       if register(candidate) { return }
-      alert.messageText = "Не удалось назначить " + candidate.label
-      alert.informativeText = "Сочетание может быть занято. Нажмите другое."
+      alert.messageText = String(format: String(localized: "Could not assign %@"), candidate.label)
+      alert.informativeText = String(
+        localized: "This shortcut may already be in use. Try another one.")
     }
   }
 }

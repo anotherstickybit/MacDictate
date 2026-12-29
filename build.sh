@@ -19,6 +19,7 @@ mkdir -p "$res" "$app/Contents/MacOS" .build/AppIcon.iconset dist
 swift Icon.swift
 iconutil -c icns .build/AppIcon.iconset -o "$res/AppIcon.icns"
 cp Info.plist "$app/Contents/"
+cp -R Resources/*.lproj "$res/"
 rm -f "$res"/*.tzf
 cp .build/models/{en-ru-uk.tzf,silero_vad.onnx} NOTICE *-LICENSE.txt "$res/"
 swiftc -O -import-objc-header "$lib/include/tinyasr.h" Sources/*.swift "$lib/target/release/libtinyasr.a" -o "$app/Contents/MacOS/MacDictate"

@@ -15,7 +15,9 @@ final class StreamDecoder {
   private var committed = [String]()
   private var draft = [String]()
   init(language: String, resources: URL) throws {
-    guard languages[language] != nil else { throw Failure(message: "Неизвестный язык") }
+    guard languages[language] != nil else {
+      throw Failure(message: String(localized: "Unknown dictation language"))
+    }
     var error = [CChar](repeating: 0, count: 512)
     guard
       let model = tinyasr_load_file(
@@ -43,7 +45,7 @@ final class StreamDecoder {
     let words, open, tail: [Word]?
   }
   private func consume(_ ptr: UnsafePointer<CChar>?) throws {
-    guard let ptr else { throw Failure(message: "Ошибка распознавания") }
+    guard let ptr else { throw Failure(message: String(localized: "Speech recognition failed")) }
     let events = try JSONDecoder().decode([Event].self, from: Data(bytes: ptr, count: strlen(ptr)))
     for event in events {
       switch event.type {

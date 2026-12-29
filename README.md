@@ -5,14 +5,14 @@ Press **Option + D**, speak, then press **Option + D** again. MacDictate types i
 **[Download MacDictate.dmg](https://github.com/anotherstickybit/MacDictate/releases/latest/download/MacDictate.dmg)** · [User guide](USAGE.md) · [Release notes](https://github.com/anotherstickybit/MacDictate/releases/latest)
 
 - Requires an Apple silicon Mac running macOS 14 or later.
-- Supports dictation in English, Russian, and Ukrainian. The app interface is in Russian.
+- Supports dictation in English, Russian, and Ukrainian. The [interface](USAGE.md#interface-language) is available in English and Russian.
 - Includes the speech model in the download (about 35 MiB).
 
 ## Quick start
 
 1. Open the DMG, drag MacDictate to **Applications**, and launch it from there. The app is ad hoc signed and has not been notarized by Apple. If macOS blocks it, see [Installation](USAGE.md#installation).
 2. In **System Settings → Privacy & Security → Accessibility**, enable MacDictate so it can type into other apps.
-3. Click the waveform icon in the menu bar. Open the second menu item and select **English** for English dictation.
+3. Click the waveform icon in the menu bar. Open **Dictation Language** and select **English** for English dictation.
 4. Open a blank document in TextEdit. Press **Option + D** (⌥D), allow microphone access, and wait for the recording indicator.
 5. Say “The weather is beautiful today.” Press **⌥D** again and keep the cursor in place until the indicator disappears.
 
