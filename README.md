@@ -41,9 +41,28 @@ The test checks recognition of a synthesized Russian phrase and verifies that si
 
 ## Builds and releases
 
-The [GitHub Actions workflow](.github/workflows/build.yml) builds and verifies the DMG on pushes to `main`, pull requests, and manual runs. To try a development build, sign in to GitHub, open a successful [workflow run](https://github.com/anotherstickybit/MacDictate/actions/workflows/build.yml), and download **MacDictate-arm64** under **Artifacts**. Extract the ZIP to get the DMG.
+Builds and releases run on demand. Pushing commits or tags and opening pull requests do not start a build.
 
-To publish a release, update the version and build number in `Info.plist`, commit and push the changes, then push a matching version tag. For example, for version 0.4.1 run `git tag v0.4.1` and `git push origin v0.4.1`. Pushing a `v*` tag publishes a GitHub release with the DMG. Rerunning the workflow for an existing tag replaces the release asset of the same name. The workflow uses the built-in GitHub token.
+### Build a DMG without publishing
+
+Open [Actions → MacDictate DMG](https://github.com/anotherstickybit/MacDictate/actions/workflows/build.yml), click **Run workflow**, select a branch, leave **Publish release** unchecked, and click **Run workflow**. Alternatively, use the GitHub CLI.
+
+```sh
+gh workflow run build.yml --ref main
+```
+
+Open the completed run and download **MacDictate-arm64** under **Artifacts**. Extract the ZIP to get the DMG.
+
+### Publish a release
+
+1. Update the version and build number in `Info.plist`. Commit and push the changes to `main`.
+2. Run the same workflow on **main** with **Publish release** checked, or run the command below.
+
+```sh
+gh workflow run build.yml --ref main -f publish=true
+```
+
+After the DMG passes verification, the workflow creates a tag such as `v0.5.1` from the app version at the selected commit and publishes a GitHub release with the DMG and generated notes. Do not create the tag in advance. If the tag already exists, the workflow stops to protect the existing release.
 
 For notarized distribution, sign the app with a Developer ID certificate, enable the hardened runtime with the audio input entitlement, and submit the app to Apple for notarization. Local rebuilds may require granting Accessibility access again.
 
