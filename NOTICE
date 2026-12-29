@@ -1,0 +1,6 @@
+MacDictate uses TinyASR (Apache-2.0)
+https://github.com/dkaraush/tinyasr
+https://huggingface.co/TelegramMessenger/TinyASR
+Models trained primarily on YODAS v3 (ESPnet, CC BY 3.0).
+https://huggingface.co/datasets/espnet/yodas3
+Voice activity detection by Silero VAD (MIT, see Silero-LICENSE.txt).
