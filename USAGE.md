@@ -1,42 +1,44 @@
-# Как пользоваться MacDictate
+# Using MacDictate
 
-[Вернуться к описанию проекта](README.md)
+[Project overview](README.md) · [Download MacDictate.dmg](https://github.com/anotherstickybit/MacDictate/releases/latest/download/MacDictate.dmg)
 
-## Установка
+## Installation
 
-1. Скачайте и распакуйте [сборку для Apple Silicon](README.md#быстрый-старт). Откройте `MacDictate.dmg` и перетащите MacDictate в папку «Программы».
-2. Запустите MacDictate из «Программ». Если macOS не может проверить разработчика, убедитесь, что скачали сборку из доверенного источника. Откройте «Системные настройки → Конфиденциальность и безопасность», найдите сообщение о MacDictate и подтвердите открытие, если такая возможность доступна.
-3. В приветственном окне нажмите **«Настроить доступ»**. В разделе «Конфиденциальность и безопасность → Универсальный доступ» включите MacDictate. Это разрешение нужно для ввода текста в другие приложения. Если вы пропустили этот шаг, выберите «Разрешить автовставку…» в меню MacDictate.
+1. On an Apple silicon Mac running macOS 14 or later, open the downloaded DMG. Drag MacDictate to **Applications** and launch it from there.
+2. If macOS cannot verify the developer, check that you downloaded the app from this project's GitHub release. Only if you trust the download, open **System Settings → Privacy & Security**, find the MacDictate warning, and choose **Open Anyway** if available.
+3. Enable MacDictate in **System Settings → Privacy & Security → Accessibility**. This lets it enter text in other apps.
 
-У приложения нет основного окна. Все команды доступны по значку звуковой волны в строке меню macOS.
+MacDictate runs in the menu bar. Look for the waveform icon at the top of the screen. The interface is in Russian. This guide describes commands in English and gives their menu positions where helpful.
 
-## Диктовка
+## Dictate into a text field
 
-1. Откройте меню MacDictate → «Язык» и выберите «Русский», «English» или «Українська».
-2. Поставьте курсор в нужное поле и нажмите **⌥D** (Option + D) или выберите «Начать диктовку».
-3. При первом запуске разрешите доступ к микрофону. Дождитесь индикатора записи и начинайте говорить.
-4. Пока вы говорите, последние слова могут меняться. Не печатайте, не перемещайте курсор и не переключайтесь между окнами.
-5. Нажмите **⌥D** ещё раз или выберите «Остановить и вставить». Когда индикатор исчезнет, можно редактировать текст.
+1. Click the waveform icon and open the second menu item to choose the language. The choices are Russian, English, and Ukrainian, in that order.
+2. Click where you want the text to appear. Press **Option + D** (⌥D) or choose the first menu item to start.
+3. Allow microphone access the first time you dictate. Wait for the recording indicator before speaking.
+4. Watch the text appear. The last few words may change as you continue speaking. Avoid typing, moving the cursor, or switching windows during dictation.
+5. Press **⌥D** again or choose the first menu item to stop. Wait for the indicator to disappear before editing.
 
-## Как текст попадает в редактор
+## Direct input and paste mode
 
-В режиме прямого ввода слова появляются во время речи. Буфер обмена остаётся без изменений.
+Direct input updates the text as you speak and preserves your clipboard.
 
-Если редактор не поддерживает прямой ввод, MacDictate вставляет готовые фразы через **⌘V** во время пауз и при остановке. Этот режим можно включить вручную перед записью через «Вставлять фразами через ⌘V». В буфере обмена останется последняя вставленная часть. При клике или нажатии клавиши приложение может прервать вставку.
+If an editor does not support direct input, MacDictate automatically pastes confirmed phrases with **⌘V** during pauses and when you stop. To force this mode, check the third menu item before recording. MacDictate monitors clicks and keystrokes in this mode so it can stop pasting when you start editing. The clipboard retains the last segment pasted.
 
-Чтобы получить весь результат, выберите **«Скопировать последний текст»**. Если часть текста уже появилась в редакторе, выделите её перед вставкой, чтобы избежать повторов. Результат доступен до следующей успешной диктовки или выхода из приложения.
+### Recover missing text
 
-## Если что-то пошло не так
+If insertion fails, MacDictate copies the full transcript to the clipboard. You can also copy the last transcript using the menu item immediately below the paste mode toggle after a successful dictation. Select any part of the dictation already inserted, then press **⌘V** to replace it with the full text. The last transcript stays in memory until the next successful dictation or until you quit.
 
-| Проблема | Что сделать |
+## Settings
+
+- **Keyboard shortcut** — Open the shortcut command directly above the launch at login option. Press a letter, digit, Space, or F1–F12 with Control, Option, or Command. You can add Shift. Save the new shortcut or use the button marked ⌥D to restore the default. MacDictate reserves ⌘V for pasting. If macOS rejects a new shortcut, the previous one stays active.
+- **Launch at login** — Toggle the item above Quit and approve it in System Settings if prompted. Launching the app does not start recording.
+
+## Troubleshooting
+
+| Problem | What to try |
 | --- | --- |
-| ⌥D не срабатывает | Запустите диктовку через меню. Если сочетание занято, выберите «Сочетание недоступно · Изменить…». |
-| Нет доступа к микрофону | Откройте «Системные настройки → Конфиденциальность и безопасность → Микрофон» и включите MacDictate. |
-| После обновления приложение снова просит доступ к вводу | В разделе «Универсальный доступ» удалите старую запись кнопкой −, добавьте MacDictate из «Программ» кнопкой + и перезапустите приложение. |
-| В TextEdit всё работает, а в другом редакторе текст не появляется | Включите «Вставлять фразами через ⌘V» и попробуйте снова. Сделайте паузу после первой фразы. |
-
-## Настройки
-
-В меню MacDictate выберите «Изменить сочетание клавиш…», нажмите новое сочетание и сохраните его. Поддерживаются буквы, цифры, пробел и F1–F12 с ⌃, ⌥ или ⌘. Можно добавить ⇧. Комбинация ⌘V зарезервирована для вставки. Кнопка «Вернуть ⌥D» восстанавливает исходное сочетание. Если macOS отклонит регистрацию, прежнее сочетание останется активным.
-
-Для автоматического запуска MacDictate включите «Запускать при входе». При необходимости подтвердите разрешение в системных настройках macOS. Диктовка при входе не начинается.
+| ⌥D does nothing | Start dictation from the first menu item. If another app uses the shortcut, choose a different one in [Settings](#settings). |
+| Microphone access was denied | Enable MacDictate in **System Settings → Privacy & Security → Microphone**. |
+| The app asks for Accessibility access again after an update | In **Accessibility**, remove the old entry with −, add MacDictate from Applications with +, then relaunch it. |
+| Text appears in TextEdit but not in another editor | Enable paste mode and pause after the first phrase. |
+| Only part of the text appeared | Follow [Recover missing text](#recover-missing-text) before starting another recording. |

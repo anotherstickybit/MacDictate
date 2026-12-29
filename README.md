@@ -1,32 +1,32 @@
 # MacDictate
 
-Нажмите **⌥D**, произнесите фразу и ещё раз нажмите **⌥D**. MacDictate вводит текст в активное поле по мере того, как вы говорите. Распознавание работает на Mac без подключения к интернету.
+Press **Option + D**, speak, then press **Option + D** again. MacDictate types into the active text field as you speak. Speech recognition runs offline on your Mac.
 
-- **Языки** — русский, английский и украинский.
-- **Системные требования** — macOS 14 или новее и Mac с Apple Silicon.
-- **Размер DMG** — около 35 МБ вместе с моделью распознавания.
+**[Download MacDictate.dmg](https://github.com/anotherstickybit/MacDictate/releases/latest/download/MacDictate.dmg)** · [User guide](USAGE.md) · [Release notes](https://github.com/anotherstickybit/MacDictate/releases/latest)
 
-[Инструкция по использованию](USAGE.md) · [Сборки для Apple Silicon](https://github.com/anotherstickybit/MacDictate/actions/workflows/build.yml) · [Сборка из исходников](#сборка)
+- Requires an Apple silicon Mac running macOS 14 or later.
+- Supports dictation in English, Russian, and Ukrainian. The app interface is in Russian.
+- Includes the speech model in the download (about 35 MiB).
 
-## Быстрый старт
+## Quick start
 
-1. Войдите в GitHub, откройте [список сборок](https://github.com/anotherstickybit/MacDictate/actions/workflows/build.yml) и выберите успешный запуск для ветки `main`. В разделе **Artifacts** скачайте `MacDictate-arm64` и распакуйте ZIP.
-2. Откройте `MacDictate.dmg`, перетащите приложение в «Программы» и запустите оттуда. Сборка подписана локально и не прошла нотариализацию Apple. Если macOS блокирует запуск, см. [инструкцию](USAGE.md#установка).
-3. Нажмите «Настроить доступ» и включите MacDictate в разделе «Универсальный доступ». В строке меню нажмите значок звуковой волны и выберите язык.
-4. Откройте новый документ в TextEdit и нажмите **⌥D** (Option + D). Разрешите доступ к микрофону. Когда появится индикатор записи, произнесите «Сегодня прекрасная погода».
-5. Снова нажмите **⌥D** и дождитесь исчезновения индикатора. До этого момента оставьте курсор в том же поле.
+1. Open the DMG, drag MacDictate to **Applications**, and launch it from there. The app is ad hoc signed and has not been notarized by Apple. If macOS blocks it, see [Installation](USAGE.md#installation).
+2. In **System Settings → Privacy & Security → Accessibility**, enable MacDictate so it can type into other apps.
+3. Click the waveform icon in the menu bar. Open the second menu item and select **English** for English dictation.
+4. Open a blank document in TextEdit. Press **Option + D** (⌥D), allow microphone access, and wait for the recording indicator.
+5. Say “The weather is beautiful today.” Press **⌥D** again and keep the cursor in place until the indicator disappears.
 
-Если текст появился частично, откройте меню MacDictate и выберите «Скопировать последний текст». Выделите уже введённую часть и нажмите **⌘V**.
+See the [user guide](USAGE.md) to change the shortcut, recover a partial transcription, or use editors that require clipboard input.
 
-## Данные
+## Privacy and clipboard
 
-Распознавание выполняется на Mac во время записи. Приложение передаёт фрагменты аудио локальной модели примерно каждые 180 мс. Задержка появления слов зависит от речи и модели. Аудиофайлы на диск не записываются. Модели входят в установочный образ.
+MacDictate processes audio locally in chunks of about 180 milliseconds. It does not save audio files. The time it takes words to appear varies with speech and model processing.
 
-Прямой ввод сохраняет содержимое буфера обмена. В режиме ⌘V буфер содержит последнюю вставленную часть. Для копирования всего текста используйте пункт меню «Скопировать последний текст». Последний результат доступен в памяти приложения до следующей успешной диктовки или выхода.
+Direct input leaves the clipboard unchanged. In paste mode, the clipboard holds the last segment pasted. You can copy the full transcript from the menu until the next successful dictation or until you quit MacDictate.
 
-## Сборка
+## Build from source
 
-Нужны Xcode с инструментами командной строки, Git и стабильный Rust с Cargo (edition 2024). На Mac с Apple Silicon выполните следующие команды.
+On an Apple silicon Mac, install Xcode and its command line tools, Git, and stable Rust with Cargo and Rust 2024 edition support. The test also requires the Milena system voice.
 
 ```sh
 git clone https://github.com/anotherstickybit/MacDictate.git
@@ -35,18 +35,18 @@ cd MacDictate
 ./test.sh
 ```
 
-Сборка скачивает исходники [TinyASR](https://github.com/dkaraush/tinyasr) и [модели TelegramMessenger](https://huggingface.co/TelegramMessenger/TinyASR) фиксированных ревизий в .build. SHA-256 моделей проверяются перед распаковкой. Результат сборки находится в dist/MacDictate.dmg. Для теста нужен системный голос Milena. Тест проверяет русскую фразу и тишину для остальных языков.
+The build downloads pinned revisions of [TinyASR](https://github.com/dkaraush/tinyasr) and [Telegram’s model files](https://huggingface.co/TelegramMessenger/TinyASR) into `.build`. It verifies the model archives against [SHA-256 checksums](models.sha256) before extracting them. The finished image is at `dist/MacDictate.dmg`.
 
-Для ручной проверки откройте TextEdit, надиктуйте фразу и убедитесь, что она появилась у курсора. Повторите с другим языком, затем переключитесь в другое приложение во время записи и проверьте, что текст доступен через ⌘V без автовставки.
+The test checks recognition of a synthesized Russian phrase and verifies that silence produces no text in English and Ukrainian. To test manually, dictate into TextEdit in two languages. Then switch apps during a new recording and verify that the transcript is available to paste without being typed into the other app.
 
-## GitHub Actions
+## Builds and releases
 
-Файл `.github/workflows/build.yml` автоматически собирает и проверяет DMG для Apple Silicon при отправке изменений в `main`, при pull request и по кнопке Run workflow во вкладке Actions. Готовый образ находится в артефакте `MacDictate-arm64` выбранного запуска.
+The [GitHub Actions workflow](.github/workflows/build.yml) builds and verifies the DMG on pushes to `main`, pull requests, and manual runs. To try a development build, sign in to GitHub, open a successful [workflow run](https://github.com/anotherstickybit/MacDictate/actions/workflows/build.yml), and download **MacDictate-arm64** under **Artifacts**. Extract the ZIP to get the DMG.
 
-Для выпуска обновите версию и номер сборки в Info.plist, сохраните изменения в Git и отправьте тег соответствующей версии, например `git tag v0.4.0` и `git push origin v0.4.0`. Отправка тега вида `v*` создаёт публичный релиз в публичном репозитории и прикрепляет DMG. Повторный запуск для опубликованного тега заменяет одноимённый файл релиза. Дополнительные секреты для сборки не требуются.
+To publish a release, update the version and build number in `Info.plist`, commit and push the changes, then push a matching version tag. For example, for version 0.4.1 run `git tag v0.4.1` and `git push origin v0.4.1`. Pushing a `v*` tag publishes a GitHub release with the DMG. Rerunning the workflow for an existing tag replaces the release asset of the same name. The workflow uses the built-in GitHub token.
 
-## Публикация
+For notarized distribution, sign the app with a Developer ID certificate, enable the hardened runtime with the audio input entitlement, and submit the app to Apple for notarization. Local rebuilds may require granting Accessibility access again.
 
-Исходники можно хранить в Git, а образ прикреплять к GitHub Releases. Сборка подписана локально (ad hoc). Для распространения через интернет без предупреждений Gatekeeper потребуется подписать приложение сертификатом Developer ID, включить Hardened Runtime с разрешением на аудиовход и пройти нотариализацию Apple. После локальной пересборки может понадобиться заново разрешить универсальный доступ.
+## Third-party components
 
-Лицензии сторонних компонентов приведены в NOTICE, TinyASR-LICENSE.txt и Silero-LICENSE.txt.
+See [NOTICE](NOTICE), the [TinyASR license](TinyASR-LICENSE.txt), and the [Silero VAD license](Silero-LICENSE.txt).
